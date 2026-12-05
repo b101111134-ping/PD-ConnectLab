@@ -1,0 +1,21 @@
+name: Verify C++ FSM and dashboard contracts
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compile and execute original C++ FSM tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic firmware/fsm.cpp tests/fsm_test.cpp -o fsm-test
+          ./fsm-test
+      - name: Validate dashboard contracts and full flow
+        run: node --test tests/model.test.mjs
