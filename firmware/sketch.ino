@@ -1,7 +1,7 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
-#include <Adafruit_NeoPixel.h>
+#include "tree.h"
 #include <Adafruit_SSD1306.h>
 #include <atomic>
 #include "fsm.h"
@@ -18,7 +18,7 @@ std::atomic<uint32_t> dropped{0};
 std::atomic<bool> netEnabled{true}, mqttOnline{false};
 Fsm fsm; Inputs inputs;
 char bootId[24], eventTopic[160], statusTopic[160];
-Adafruit_NeoPixel tree(8,13,NEO_GRB+NEO_KHZ800);
+RgbTree tree;
 Adafruit_SSD1306 display(128,64,&Wire,-1);
 bool oledOK=false; uint32_t lastDisplay=0, lastSnapshot=0;
 uint32_t soundAt=0; uint8_t soundPhase=0,soundPulses=0; uint16_t soundHz=1200;
@@ -107,7 +107,11 @@ void tickSound(uint32_t now){
 }
 void render(uint32_t now){
  if(uint32_t(now-lastDisplay)<100)return;lastDisplay=now;
- const Snapshot& s=fsm.snapshot();tree.clear();
+ const Snapshot& s=fsm.snapshot();
+ static uint32_t shownSeq=0xffffffff,shownSession=0xffffffff;static bool shownOnline=false,shownReady=false;
+ const bool online=mqttOnline.load(),ready=inputs.ready();
+ if(s.seq==shownSeq&&s.session==shownSession&&online==shownOnline&&ready==shownReady)return;
+ shownSeq=s.seq;shownSession=s.session;shownOnline=online;shownReady=ready;tree.clear();
  for(uint8_t i=0;i<8;i++){
    uint32_t c=0;
    if(s.fault)c=tree.Color(180,0,0);
@@ -156,5 +160,5 @@ void loop(){
  if(edges){Event e=fsm.reduce(edges,inputs.baseline(lows),now);emitEvent(e);scheduleSound(e,now);if(edges&keyBit(Key::RESET))inputs.disarm();
    if(statusQueue){Snapshot s=fsm.snapshot();xQueueOverwrite(statusQueue,&s);}}
  if(statusQueue&&uint32_t(now-lastSnapshot)>=100){lastSnapshot=now;Snapshot s=fsm.snapshot();xQueueOverwrite(statusQueue,&s);}
- serialCommands();tickSound(now);render(now);delay(1); // Yield, never wait for network.
+ serialCommands();tickSound(now);render(now);delay(10); // Yield at least a tick, never wait for network.
 }

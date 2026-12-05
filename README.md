@@ -7,9 +7,9 @@ ESP32 虛擬接管訓練：**實際按鍵 → C++ FSM → RGB / OLED / 蜂鳴器
 ## 目前驗證狀態
 
 - Wokwi 已實際編譯、啟動，並執行同一份 C++ FSM/input 測試：54 個斷言通過。測試原始輸出有 host-unit 標籤錯誤，實際平台為 ESP32 simulator，見 results/fsm-wokwi-unit.log。
-- Node.js 6 組 parser／時間線／全流程 unit 測試通過，見 results/browser-model-unit.log。
+- Node.js 7 組 parser／時間線／全流程／電路格式 unit 測試通過，見 results/browser-model-unit.log；GitHub CI 也已實際執行原始 C++ 54 斷言，見 results/ci-unit.log。
 - 本機終端 DNS／網路受限，ESP32 core 安裝及本機 Arduino CLI 編譯尚 blocked；已有獨立安裝與 build script。
-- Wokwi 公共 IoT Gateway 曾顯示 `wss://netwi.wokwi.com/ failed`，因此目前不能宣稱 T13/T14 MQTT 全鏈路通過。
+- MQTTX 與已部署 Dashboard 均已實收 ESP32 status／LWT；修正電路連線後的操作 event 三端比對尚未完成，不能宣稱 T13/T14 完整通過。瀏覽器自動控制被安全檢查停止，最後人工驗收見 [MANUAL_ACCEPTANCE.md](MANUAL_ACCEPTANCE.md)。
 - **各項最終狀態以 [results/gates.md](results/gates.md)、[test-results.csv](results/test-results.csv) 為準**。沒有將 unit、合成 Demo 或文件產生計作真實 MQTT 成功。
 
 ## 直接開啟與親自操作
@@ -66,7 +66,7 @@ python scripts/prepare-wokwi.py
 
 setup 只使用專案 `.arduino/`，core **esp32:esp32 3.3.12**、FQBN **esp32:esp32:esp32**；Arduino CLI 使用 staging/sketch/sketch.ino 正確名稱。完整來源在 firmware/，本機的版本核心與函式庫記錄及編譯 log 應由成功執行的 script 產生。不同於「設定版本」，Wokwi 的實際版本須以它的編譯結果核對。
 
-鎖定 libraries.txt：PubSubClient 2.8、ArduinoJson 7.4.2、Adafruit NeoPixel 1.15.2、SSD1306 2.5.15、GFX 1.12.4、BusIO 1.17.4。Wokwi 網頁 Library Manager 若調整版本，須記錄變更後再測。
+鎖定 libraries.txt：PubSubClient 2.8、ArduinoJson 7.4.2、SSD1306 2.5.15、GFX 1.12.4、BusIO 1.17.4。LED 改用 Classic ESP32 專用的有界 GPIO 波形（firmware/tree.h），避免 RMT 後端無限等待；僅有狀態改變時傳送，實體波形時序仍未測量。Wokwi 網頁先前載入的未使用 NeoPixel 函式庫不參與目前程式。
 
 沒有 CLI token 的**網頁匯入備案**：
 
@@ -94,7 +94,7 @@ setup 只使用專案 `.arduino/`，core **esp32:esp32 3.3.12**、FQBN **esp32:e
 
 ## 工程實作與資料限制
 
-- 單一 fsm.reduce 寫入狀態；30 ms 去彈跳，冷啟動／RESET 要求穩定釋放。abort 事件先保存舊 Session，才清空。毫秒採 unsigned 差值。
+- 單一 fsm.reduce 寫入狀態；30 ms 去彈跳，冷啟動／RESET 要求穩定釋放。abort 事件先保存舊 Session，才清空。毫秒採 unsigned 差值。主迴圈讓出10ms、LED/OLED只在狀態改變時更新。GPIO診斷及單元測試輸出與訓練JSON事件分開。
 - Wi-Fi 與 PubSubClient 由獨立 FreeRTOS task 獨占；事件 queue 32 項，非阻塞，事件快照無生命週期不明指標；最新狀態有獨立 mailbox。計數用 atomic。失敗／離線明確計 drop。
 - QoS0、event retain=false、status retain=true、LWT offline、3 秒 heartbeat。這是 best effort；沒有 ACK、持久 Outbox 或保證補傳。
 - Dashboard 10 秒無新 status 顯示 stale；首次 retained 只顯示快照，需非 retained heartbeat 確認 boot；舊 boot／舊 status_seq／LWT 不倒退新畫面。斷 broker 和裝置 offline 分開。

@@ -5,11 +5,11 @@
 | Gate | 現況 | 證據與下一步 |
 |---|---|---|
 | G0 | partial / alternatives available | preflight.md；本機工具可用，終端下載受限；以已登入 Wokwi 網頁編譯替代。真實 MQTTX 已收到 Wokwi status，終端 probe 則因 DNS 失敗。 |
-| G1 | pass（ESP32 simulator unit）/ host blocked | fsm-wokwi-unit.log：同一份 C++ 54 斷言；本機 host compiler 與 CLI build 尚 blocked，不能推論已通過。 |
-| G2 | in-progress | 已編譯、啟動及儲存 Wokwi；實際 GPIO／OLED 無回應，修正 Dxx/RX2 及加入診斷後重測中。未將按鍵測試標 pass。 |
-| G3 | partial | MQTTX 實收 status 與 LWT，見 mqttx-status-observed.json；操作 event 及完整 normal/fault 比對仍待完成。 |
-| G4 | partial | browser-model-unit.log 6 組 Node 測試通過。真實瀏覽器版面／WSS 同一操作事件仍待驗證；headless Edge 啟動失敗不計 pass。 |
-| G5 | in-progress | 獨立 repo .gitignore 已初始化；完整來源待上傳；Pages URL 未確認前不宣稱部署成功。 |
+| G1 | pass（ESP32 simulator unit / Linux CI）/ local CLI blocked | 同一份 C++ 54 斷言於Wokwi及GitHub Linux CI實際通過。最新有界GPIO驅動版已於Wokwi編譯、啟動；本機CLI仍缺core，compile.log為真實失敗紀錄。 |
+| G2 | blocked（最後人工互動回歸） | 修正Dxx/RX2、Serial連線路徑字串→陣列；導線已實際出現。新版已啟動，GPIO/OLED/LED/聲音回歸尚未完成，瀏覽器控制因無法可靠辨識Windows網址而停止。見MANUAL_ACCEPTANCE.md。 |
+| G3 | partial | MQTTX實收status及LWT；操作event及完整normal/fault三端比對仍未執行完成。沒有生成假的serial-normal或mqttx事件證據。 |
+| G4 | partial（UI通過，操作Live待驗） | 7組Node測試、手機/16:9無水平溢出、全流程20項、Demo/Live隔離及JSON下載均實測。Dashboard實收Live IDLE/status_seq9及offline，但events=0；不視為操作閉環通過。 |
+| G5 | deployed / partial acceptance | 獨立repo已提交來源；Pages main/docs的真實URL內容已確認，workflow成功；交付操作及證據文件。整體課堂可用性尚待G2/G3/G4人工驗收。 |
 
 ## 證據分類
 

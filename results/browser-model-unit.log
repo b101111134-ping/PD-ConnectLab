@@ -1,14 +1,15 @@
-✔ T09a duplicate, canonical keys, conflict and missing sequences (11.3111ms)
-✔ T15a boot retirement, retained snapshot, LWT, sequence ordering (1.3905ms)
-✔ T15 late events only populate history and never change current snapshot (0.7018ms)
-✔ T16 bad schemas, types, identities, HTML and oversized data rejected (1.8729ms)
-✔ T17 bounded storage, mode isolation and provenance (72.3602ms)
-✔ T19 full flow refuses skips, enforces exact boundaries and resets (3.6164ms)
-ℹ tests 6
+✔ T09a duplicate, canonical keys, conflict and missing sequences (4.4009ms)
+✔ T15a boot retirement, retained snapshot, LWT, sequence ordering (0.4868ms)
+✔ T15 late events only populate history and never change current snapshot (0.377ms)
+✔ T16 bad schemas, types, identities, HTML and oversized data rejected (0.767ms)
+✔ T17 bounded storage, mode isolation and provenance (32.0671ms)
+✔ T19 full flow refuses skips, enforces exact boundaries and resets (1.0919ms)
+✔ T00 structural diagram: every route is an array, valid V1 pins, nine keys and eight chained pixels (1.456ms)
+ℹ tests 7
 ℹ suites 0
-ℹ pass 6
+ℹ pass 7
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 364.92
+ℹ duration_ms 197.5681

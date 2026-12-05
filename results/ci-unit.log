@@ -1,0 +1,15 @@
+GitHub Actions native Linux test evidence
+Run: https://github.com/b101111134-ping/PD-ConnectLab/actions/runs/47534965422
+Commit: 6ec3739d6561b66139ea59787a4dd10b69bf763d
+2026-12-05T15:13:53.1931639Z ##[group]Run g++ -std=c++11 -Wall -Wextra -Werror -pedantic firmware/fsm.cpp tests/fsm_test.cpp -o fsm-test
+2026-12-05T15:13:53.1932699Z [36;1mg++ -std=c++11 -Wall -Wextra -Werror -pedantic firmware/fsm.cpp tests/fsm_test.cpp -o fsm-test[0m
+2026-12-05T15:13:54.7279803Z PASS: 54 C++ FSM/input assertions (unit; platform recorded separately)
+2026-12-05T15:13:54.8347569Z ✔ T09a duplicate, canonical keys, conflict and missing sequences (2.963496ms)
+2026-12-05T15:13:54.8348644Z ✔ T15a boot retirement, retained snapshot, LWT, sequence ordering (0.302859ms)
+2026-12-05T15:13:54.8350624Z ✔ T16 bad schemas, types, identities, HTML and oversized data rejected (0.477643ms)
+2026-12-05T15:13:54.8352418Z ✔ T17 bounded storage, mode isolation and provenance (17.27822ms)
+2026-12-05T15:13:54.8353267Z ✔ T19 full flow refuses skips, enforces exact boundaries and resets (0.673078ms)
+2026-12-05T15:13:54.8414256Z ℹ tests 6
+2026-12-05T15:13:54.8414882Z ℹ pass 6
+2026-12-05T15:13:54.8415232Z ℹ fail 0
+

@@ -1,0 +1,43 @@
+{
+  "schema_ver": 1,
+  "source": "live_mqtt",
+  "exported_at": "2026-12-05T15:14:10.395Z",
+  "config": {
+    "run_id": "ddfda16c8e8b4f8e97fdc37c2647ac21",
+    "device_id": "esp32-01"
+  },
+  "status": {
+    "schema_ver": 1,
+    "run_id": "ddfda16c8e8b4f8e97fdc37c2647ac21",
+    "device_id": "esp32-01",
+    "boot_id": "b28c107f46ffe8cc0",
+    "session_id": null,
+    "progress": 0,
+    "fault_latched": false,
+    "outcome": null,
+    "assessment": "unreviewed",
+    "mode": "guided",
+    "scenario": "normal",
+    "firmware_ver": "1.1.0",
+    "elapsed_ms": 0,
+    "first_fault": null,
+    "first_decision": null,
+    "state": "IDLE",
+    "last_seq": 0,
+    "online": false,
+    "uptime_ms": 11071,
+    "status_seq": 9,
+    "dropped_count": 0
+  },
+  "confirmed": true,
+  "metrics": {
+    "invalid": 0,
+    "duplicate": 0,
+    "conflict": 0,
+    "overflow": 0,
+    "retired": 0,
+    "missing": 0
+  },
+  "history_incomplete": true,
+  "events": []
+}

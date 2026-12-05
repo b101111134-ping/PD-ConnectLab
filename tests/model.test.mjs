@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Telemetry,validate} from '../docs/assets/model.mjs';
 import {FullFlow,BOUNDARIES,ITEMS} from '../docs/assets/full-flow.mjs';
+import fs from 'node:fs';
 const run='0123456789abcdef0123456789abcdef',device='esp32-01',base=`pdcl/v1/${run}/${device}/`;
 const status=(o={})=>({schema_ver:1,run_id:run,device_id:device,boot_id:'b1',session_id:'s1',state:'WAIT_CAP',progress:1,fault_latched:false,first_fault:null,first_decision:null,outcome:null,assessment:'unreviewed',mode:'guided',scenario:'normal',firmware_ver:'1.1.0',elapsed_ms:100,last_seq:3,online:true,status_seq:1,uptime_ms:100,dropped_count:0,...o});
 const event=(seq=1,o={})=>{const d={...status(),seq,event_id:`${device}-b1-s1-${seq}`,source:'virtual_button',event:'hook',result:'accepted',state_before:'WAIT_HOOK',state_after:'WAIT_CAP',wall_time:null,raw_inputs:['hook'],...o};for(const k of ['state','last_seq','online','status_seq','uptime_ms','dropped_count'])delete d[k];return d};
@@ -10,3 +11,11 @@ test('T15 late events only populate history and never change current snapshot',(
 test('T16 bad schemas, types, identities, HTML and oversized data rejected',()=>{const m=new Telemetry(run,device);for(const x of ['{','x'.repeat(3000),JSON.stringify(event(0)),JSON.stringify(event(1,{run_id:'wrong'})),JSON.stringify(event(1,{progress:5})),JSON.stringify(event(1,{first_decision:{choice:'<script>',seq:1,elapsed_ms:1}})),JSON.stringify(event(1,{event_id:'wrong'})),JSON.stringify(event(1,{raw_inputs:['hook','hook']})),JSON.stringify(event(1,{source:'<img onerror=alert(1)>'})),JSON.stringify(event(1,{first_fault:undefined}))])assert.equal(m.ingest(base+'event',x),false);assert.equal(m.events.length,0);assert.throws(()=>validate('event',event(1,{seq:'1'})))});
 test('T17 bounded storage, mode isolation and provenance',()=>{const m=new Telemetry(run,device),demo=new Telemetry(run,device,'local_demo');for(let i=1;i<=1001;i++)m.ingest(base+'event',JSON.stringify(event(i)));assert.equal(m.events.length,1000);assert.equal(m.metrics.overflow,1);assert.equal(demo.events.length,0);assert.equal(m.export().source,'live_mqtt');assert.equal(demo.export().source,'local_demo')});
 test('T19 full flow refuses skips, enforces exact boundaries and resets',()=>{assert.equal(ITEMS.length,20);assert.deepEqual(BOUNDARIES,[4,7,12,17,20]);const f=new FullFlow;assert.equal(f.choose(1),false);for(let i=0;i<20;i++){assert.equal(f.choose(i),true);if(BOUNDARIES.includes(i+1))assert.equal(f.progress,i+1)}assert.equal(f.choose(20),false);assert.equal(f.stage,5);f.reset();assert.equal(f.progress,0)});
+test('T00 structural diagram: every route is an array, valid V1 pins, nine keys and eight chained pixels',()=>{
+ const d=JSON.parse(fs.readFileSync(new URL('../diagram.json',import.meta.url),'utf8'));
+ const ids=new Set(d.parts.map(p=>p.id));assert.equal(ids.size,d.parts.length);
+ const espPins=new Set(['TX0','RX0','D21','D22','3V3','GND.1','RX2','D32','D33','D18','D19','D23','D27','D25','D26','D14','D13','VIN']);
+ for(const c of d.connections){assert.equal(c.length,4);assert(Array.isArray(c[3]),'Wokwi route must be an array, including Serial monitor');for(const end of c.slice(0,2)){const [id,pin]=end.split(':');assert(ids.has(id)||id==='$serialMonitor');if(id==='esp')assert(espPins.has(pin),`Invalid DevKit V1 pin ${pin}`)}}
+ assert.equal(d.parts.filter(p=>p.type==='wokwi-pushbutton').length,9);assert.equal(d.parts.filter(p=>p.type==='wokwi-neopixel').length,8);
+ for(let i=0;i<8;i++)assert(d.connections.some(c=>c[0]===(i===0?'esp:D13':`led${i-1}:DOUT`)&&c[1]===`led${i}:DIN`));
+});
