@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pdcl:v1",
+  "title": "PD ConnectLab V1.1 transport",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/status"
+    },
+    {
+      "$ref": "#/$defs/lwt"
+    }
+  ],
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "schema_ver",
+        "run_id",
+        "device_id",
+        "boot_id",
+        "session_id",
+        "progress",
+        "fault_latched",
+        "outcome",
+        "assessment",
+        "mode",
+        "scenario",
+        "firmware_ver",
+        "elapsed_ms",
+        "first_fault",
+        "first_decision",
+        "seq",
+        "event_id",
+        "source",
+        "event",
+        "result",
+        "state_before",
+        "state_after",
+        "wall_time",
+        "raw_inputs"
+      ],
+      "properties": {
+        "schema_ver": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "fault_latched": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "enum": [
+            null,
+            "normal_events_complete",
+            "fault_response_complete"
+          ]
+        },
+        "assessment": {
+          "const": "unreviewed"
+        },
+        "mode": {
+          "enum": [
+            "guided",
+            "autonomous"
+          ]
+        },
+        "scenario": {
+          "enum": [
+            "normal",
+            "fault"
+          ]
+        },
+        "firmware_ver": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "first_fault": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "reason",
+                "seq"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "wrong_order",
+                    "ambiguous",
+                    "fault_injected"
+                  ]
+                },
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "first_decision": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "choice",
+                "seq",
+                "elapsed_ms"
+              ],
+              "properties": {
+                "choice": {
+                  "enum": [
+                    "help",
+                    "continue"
+                  ]
+                },
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                },
+                "elapsed_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "event_id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "source": {
+          "const": "virtual_button"
+        },
+        "event": {
+          "enum": [
+            "start",
+            "reset",
+            "hook",
+            "cap",
+            "ring",
+            "twist",
+            "fault",
+            "help",
+            "continue",
+            "ambiguous"
+          ]
+        },
+        "result": {
+          "enum": [
+            "accepted",
+            "duplicate_ignored",
+            "wrong_order",
+            "ambiguous",
+            "fault_injected",
+            "blocked",
+            "decision_recorded",
+            "precheck_rejected",
+            "ended",
+            "aborted",
+            "ignored"
+          ]
+        },
+        "state_before": {
+          "enum": [
+            "IDLE",
+            "PRECHECK",
+            "WAIT_HOOK",
+            "WAIT_CAP",
+            "WAIT_RING",
+            "WAIT_TWIST",
+            "FAULT_LATCHED",
+            "REVIEW_PENDING",
+            "END"
+          ]
+        },
+        "state_after": {
+          "enum": [
+            "IDLE",
+            "PRECHECK",
+            "WAIT_HOOK",
+            "WAIT_CAP",
+            "WAIT_RING",
+            "WAIT_TWIST",
+            "FAULT_LATCHED",
+            "REVIEW_PENDING",
+            "END"
+          ]
+        },
+        "wall_time": {
+          "type": "null"
+        },
+        "raw_inputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "start",
+              "reset",
+              "hook",
+              "cap",
+              "ring",
+              "twist",
+              "fault",
+              "help",
+              "continue"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "schema_ver",
+        "run_id",
+        "device_id",
+        "boot_id",
+        "session_id",
+        "progress",
+        "fault_latched",
+        "outcome",
+        "assessment",
+        "mode",
+        "scenario",
+        "firmware_ver",
+        "elapsed_ms",
+        "first_fault",
+        "first_decision",
+        "state",
+        "last_seq",
+        "online",
+        "status_seq",
+        "uptime_ms",
+        "dropped_count"
+      ],
+      "properties": {
+        "schema_ver": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "fault_latched": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "enum": [
+            null,
+            "normal_events_complete",
+            "fault_response_complete"
+          ]
+        },
+        "assessment": {
+          "const": "unreviewed"
+        },
+        "mode": {
+          "enum": [
+            "guided",
+            "autonomous"
+          ]
+        },
+        "scenario": {
+          "enum": [
+            "normal",
+            "fault"
+          ]
+        },
+        "firmware_ver": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "first_fault": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "reason",
+                "seq"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "wrong_order",
+                    "ambiguous",
+                    "fault_injected"
+                  ]
+                },
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "first_decision": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "choice",
+                "seq",
+                "elapsed_ms"
+              ],
+              "properties": {
+                "choice": {
+                  "enum": [
+                    "help",
+                    "continue"
+                  ]
+                },
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                },
+                "elapsed_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "IDLE",
+            "PRECHECK",
+            "WAIT_HOOK",
+            "WAIT_CAP",
+            "WAIT_RING",
+            "WAIT_TWIST",
+            "FAULT_LATCHED",
+            "REVIEW_PENDING",
+            "END"
+          ]
+        },
+        "last_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "online": {
+          "const": true
+        },
+        "status_seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "uptime_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "dropped_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    },
+    "lwt": {
+      "type": "object",
+      "required": [
+        "schema_ver",
+        "run_id",
+        "device_id",
+        "boot_id",
+        "online"
+      ],
+      "properties": {
+        "schema_ver": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "online": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

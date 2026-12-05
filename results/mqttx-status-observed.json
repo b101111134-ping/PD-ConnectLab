@@ -1,0 +1,29 @@
+{
+  "category": "live_mqttx_received_status",
+  "observation": "MQTTX Web DOM, 2026-12-05 Asia/Taipei; copied actual displayed payload, not generated fixture",
+  "topic": "pdcl/v1/ddfda16c8e8b4f8e97fdc37c2647ac21/esp32-01/status",
+  "received_at_displayed": "2026-12-05 22:48:49:239",
+  "payload": {
+    "schema_ver": 1,
+    "run_id": "ddfda16c8e8b4f8e97fdc37c2647ac21",
+    "device_id": "esp32-01",
+    "boot_id": "b1a416a76fbf3891a",
+    "session_id": null,
+    "progress": 0,
+    "fault_latched": false,
+    "outcome": null,
+    "assessment": "unreviewed",
+    "mode": "guided",
+    "scenario": "normal",
+    "firmware_ver": "1.1.0",
+    "elapsed_ms": 0,
+    "first_fault": null,
+    "first_decision": null,
+    "state": "IDLE",
+    "last_seq": 0,
+    "online": true,
+    "uptime_ms": 3637,
+    "status_seq": 1,
+    "dropped_count": 0
+  }
+}

@@ -1,0 +1,1 @@
+Actual execution: Wokwi ESP32 Arduino 3.3.12, 2026-12-05 Asia/Taipei. Observed Serial: PASS: 54 C++ FSM/input assertions; FSM_SELF_TEST rc=0. The original host-unit label in Serial was a labeling error; this was ESP32 simulator unit execution, not native host or MQTT live evidence.

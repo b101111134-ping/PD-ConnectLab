@@ -1,0 +1,1 @@
+Wokwi build succeeded and executed the firmware plus the exact fsm_test.cpp assertions after bit -> keyBit rename. Core path observed in prior compiler diagnostic: /esp32/hardware/esp32/3.3.12. Full local Arduino CLI compile remains blocked by missing ESP32 core/network. Diagram GPIO validation then identified DevKit V1 requires Dxx/RX2 pin IDs; corrected diagram requires retest.

@@ -1,0 +1,1 @@
+Wokwi initial build failed: ESP32 Arduino core 3.3.12 Arduino.h macro bit(b) conflicts with pdcl::bit(Key). Renamed helper to keyBit; recompilation required. Full diagnostic observed in Wokwi browser 2026-12-05.

@@ -4,7 +4,10 @@ node_modules/
 build/
 staging/
 .env*
+!*.example
 config.local.h
 inputs/
+*.log
+!results/*.log
 results/private/
 *.zip

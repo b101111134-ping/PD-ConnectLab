@@ -1,0 +1,24 @@
+{
+  "category": "live_network_probe",
+  "not_wokwi_evidence": true,
+  "results": [
+    {
+      "transport": "tcp",
+      "pass": false,
+      "detail": "ENOTFOUND: getaddrinfo ENOTFOUND broker.emqx.io",
+      "topic": "pdcl/probe/3423225dad04c4b02b779e562943c077",
+      "payload": "{\"kind\":\"synthetic_preflight_probe\",\"nonce\":\"3423225dad04c4b02b779e562943c077\"}",
+      "elapsed_ms": 28,
+      "received_at": "2026-12-05T14:41:42.658Z"
+    },
+    {
+      "transport": "wss",
+      "pass": false,
+      "detail": "WSS connection failed; TLS verification left enabled",
+      "topic": "pdcl/probe/3423225dad04c4b02b779e562943c077",
+      "payload": "{\"kind\":\"synthetic_preflight_probe\",\"nonce\":\"3423225dad04c4b02b779e562943c077\"}",
+      "elapsed_ms": 53,
+      "received_at": "2026-12-05T14:41:42.713Z"
+    }
+  ]
+}

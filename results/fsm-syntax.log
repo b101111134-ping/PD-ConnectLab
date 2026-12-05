@@ -1,0 +1,1 @@
+BLOCKED: existing ESP8266 cross-compiler process failed to launch with Windows DLL relocation error. No C++ syntax/compile result was produced. Earlier compiler_exit=0 was a stale shell variable and has been removed.
