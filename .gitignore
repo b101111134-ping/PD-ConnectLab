@@ -1,0 +1,10 @@
+.tools/
+.arduino/
+node_modules/
+build/
+staging/
+.env*
+config.local.h
+inputs/
+results/private/
+*.zip
