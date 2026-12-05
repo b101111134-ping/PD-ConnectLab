@@ -1,4 +1,4 @@
-# PD ConnectLab V1.1
+# PD ConnectLab V1.2
 
 ESP32 虛擬接管訓練：**實際按鍵 → C++ FSM → RGB / OLED / 蜂鳴器 → MQTT → MQTTX 與唯讀 Dashboard**。
 
@@ -16,9 +16,9 @@ ESP32 虛擬接管訓練：**實際按鍵 → C++ FSM → RGB / OLED / 蜂鳴器
 
 實際建立的 [Wokwi 專案](https://wokwi.com/projects/482578673510427649)；按 Run 後等待 READY。範例檔 original.txt / diagram-original.txt 只作舊範例備份，不參與編譯。
 
-1. 所有按鍵先放開；按 **START** 建立 Session，再放開並按第二次 START 確認前置情境。
+1. V1.2：所有按鍵先放開；按 **START** 一次，前置基線通過即進入 WAIT_HOOK。
 2. 依序 **HOOK → CAP → RING → TWIST**。進度 1/2 僅下排藍，3 藍＋綠，4 加頂部金黃。REVIEW_PENDING 仍未評核；START 才進 END。
-3. RESET，放開所有鍵，再 START 兩次。HOOK 後按 FAULT，全部紅燈；CONTINUE 保留首次不當選擇，HELP 完成異常應對，首次 continue 不被覆寫。START 結束仍未評核。
+3. RESET，放開所有鍵，再 START 一次。HOOK 後按 FAULT，全部紅燈；CONTINUE 保留首次不當選擇，HELP 完成異常應對，首次 continue 不被覆寫。START 結束仍未評核。
 4. 錯序（如先 TWIST）會鎖存；重按已完成的事件只記 duplicate_ignored。同批歧義僅一筆 ambiguous，RESET 優先。
 5. Wokwi 圖面有焦點時可使用 S / R / 1 / 2 / 3 / 4 / F / H / C。**滑鼠可點擊為主要操作方式**；若模擬速度偏低，按鍵需保持足夠模擬時間達 30 ms，勿將主機時間當裝置延遲。
 6. Serial 輸入 `NET OFF` 或 `NET ON` 後送出換行。只停啟網路，不控制 FSM。斷線資料不保證補傳；下次 status 顯示 dropped_count。
@@ -120,3 +120,9 @@ Settings → Pages → Deploy from a branch → main → /docs → Save。docs/.
 - [EMQX 公共 Broker](https://www.emqx.com/en/mqtt/public-mqtt5-broker)
 
 銅箔圖為概念，尚未實體測試；詳見 [copper-foil-concept.svg](docs/copper-foil-concept.svg)。
+
+## V1.2 互動更新（待實機回歸）
+- Wokwi 舊分享專案不會隨 GitHub 自動更新。請停止模擬，將 [單檔韌體](docs/wokwi-v12.ino) 的全部內容貼入 Wokwi sketch.ino；保留 diagram.json / libraries.txt，按 Run，確認 OLED 1.2。勿保留會重複編譯的舊 .cpp/.h。
+- Dashboard Live 模式訂閱 status/event，並在新版裝置 heartbeat 到達後開放 cmd。點 START 一次，再依序點接管圖四次。LED 與卡通依裝置快照更新，不做樂觀點燈。
+- cmd 為 QoS0、不 retain，boot ID + control_revision 驗證；同一 FSM 處理本地與遠端指令，本地按鍵優先；命令成功以 status.last_command_id 回報。公開 broker 無認證，只限合成訓練資料，不能用於臨床或真實醫療設備。
+- V1.1 的測試證據保留，不代表 V1.2 已完成實機、MQTT、Wokwi 編譯驗收。新版本請依 MANUAL_ACCEPTANCE.md 重測。

@@ -18,8 +18,8 @@ Event Fsm::reduce(uint16_t mask, bool baseline, uint32_t now) {
   }
   if (s_.state==State::END) return e;
   if (s_.state==State::IDLE) {
-    if (mask!=keyBit(Key::START)) return e;
-    s_=Snapshot{}; s_.session=++sessions_; s_.startedAt=now; s_.state=State::PRECHECK;
+    if (mask!=keyBit(Key::START)||!baseline) return e;
+    s_=Snapshot{}; s_.session=++sessions_; s_.startedAt=now; s_.state=State::WAIT_HOOK;
     s_.seq=1; e.emitted=true; e.key=Key::START; e.result=Result::accepted; e.data=s_; return e;
   }
   e.emitted=true; ++s_.seq;

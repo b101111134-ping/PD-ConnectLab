@@ -8,4 +8,4 @@
 #define PDCL_WIFI_PASSWORD ""
 #define PDCL_GUIDED true
 #define PDCL_SOUND true
-#define PDCL_VERSION "1.1.0"
+#define PDCL_VERSION "1.2.0"

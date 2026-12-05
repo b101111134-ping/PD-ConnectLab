@@ -25,9 +25,11 @@ export function validate(kind,d){
   snapshot(d);
   if(!STATES.includes(d.state)||!uint(d.last_seq)||!uint(d.status_seq)||d.status_seq===0||!uint(d.uptime_ms)||!uint(d.dropped_count))throw Error('invalid status');
   if(d.session_id===null&&(d.state!=='IDLE'||d.last_seq!==0))throw Error('invalid idle');
+  if(own(d,'control_revision')&&(!uint(d.control_revision)||!(d.last_command_id===null||(typeof d.last_command_id==='string'&&/^[a-zA-Z0-9-]{1,36}$/.test(d.last_command_id)))))throw Error('invalid control revision');
  }else if(kind==='event'){
   snapshot(d);
-  if(!id(d.session_id)||!uint(d.seq)||d.seq===0||d.source!=='virtual_button'||!EVENTS.includes(d.event)||!RESULTS.includes(d.result)||!STATES.includes(d.state_before)||!STATES.includes(d.state_after)||d.wall_time!==null)throw Error('invalid event');
+  if(!id(d.session_id)||!uint(d.seq)||d.seq===0||!['virtual_button','mqtt_command'].includes(d.source)||!EVENTS.includes(d.event)||!RESULTS.includes(d.result)||!STATES.includes(d.state_before)||!STATES.includes(d.state_after)||d.wall_time!==null)throw Error('invalid event');
+  if(d.source==='mqtt_command'&&(typeof d.command_id!=='string'||!/^[a-zA-Z0-9-]{1,36}$/.test(d.command_id)))throw Error('invalid command id');
   if(d.event_id!==`${d.device_id}-${d.boot_id}-${d.session_id}-${d.seq}`)throw Error('event_id mismatch');
   if(!Array.isArray(d.raw_inputs)||!d.raw_inputs.length||d.raw_inputs.length>9||d.raw_inputs.some(x=>!EVENTS.slice(0,9).includes(x))||new Set(d.raw_inputs).size!==d.raw_inputs.length)throw Error('invalid input batch');
  }else throw Error('unknown message kind');
@@ -35,7 +37,7 @@ export function validate(kind,d){
 }
 export const canonical=x=>JSON.stringify(x,(_,v)=>obj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export class Telemetry {
- constructor(run,device,source='live_mqtt'){this.run=run;this.device=device;this.source=source;this.boot=null;this.retired=new Set;this.status=null;this.statusAt=0;this.confirmed=false;this.connected=false;this.events=[];this.ids=new Map;this.sequences=new Map;this.sessions=new Map;this.maxStatus=new Map;this.metrics={invalid:0,duplicate:0,conflict:0,overflow:0,retired:0};}
+ constructor(run,device,source='live_mqtt'){this.run=run;this.device=device;this.source=source;this.boot=null;this.retired=new Set;this.status=null;this.statusAt=0;this.confirmed=false;this.connected=false;this.events=[];this.ids=new Map;this.sequences=new Map;this.sessions=new Map;this.maxStatus=new Map;this.sessionHigh=new Map;this.metrics={invalid:0,duplicate:0,conflict:0,overflow:0,retired:0};}
  ingest(topic,payload,retained=false,now=Date.now()){
   try{
    if(typeof payload!=='string'||new TextEncoder().encode(payload).length>2048)throw Error('oversized');
@@ -56,6 +58,7 @@ export class Telemetry {
    if(!d.online){if(this.boot===d.boot_id){this.status={...this.status,online:false};return true;}return false;}
    const prev=this.maxStatus.get(d.boot_id)||0;
    if(d.status_seq<=prev)return false;
+   if(d.session_id!==null){const k=`${d.boot_id}/${d.session_id}`;this.sessionHigh.set(k,Math.max(this.sessionHigh.get(k)||0,d.last_seq));}
    if(retained){
     if(this.confirmed||this.status)return false;
     this.status=d;this.boot=d.boot_id;this.statusAt=now;this.maxStatus.set(d.boot_id,d.status_seq);return true;
@@ -70,6 +73,6 @@ export class Telemetry {
   return now-this.statusAt>10000?'stale':'online';
  }
  get currentEvents(){return this.status?this.sessions.get(`${this.status.boot_id}/${this.status.session_id}`)||[]:[];}
- get missing(){let count=0;for(const es of this.sessions.values()){const seq=es.map(e=>e.seq).sort((a,b)=>a-b);count+=seq[0]-1;for(let i=1;i<seq.length;i++)count+=Math.max(0,seq[i]-seq[i-1]-1);}return count;}
+ get missing(){let count=0;const keys=new Set([...this.sessions.keys(),...this.sessionHigh.keys()]);for(const k of keys){const es=this.sessions.get(k)||[];const high=Math.max(this.sessionHigh.get(k)||0,...es.map(e=>e.seq));count+=Math.max(0,high-es.length);}return count;}
  export(){return {schema_ver:1,source:this.source,exported_at:new Date().toISOString(),config:{run_id:this.run,device_id:this.device},status:this.status,confirmed:this.confirmed,metrics:{...this.metrics,missing:this.missing},history_incomplete:true,events:this.events};}
 }

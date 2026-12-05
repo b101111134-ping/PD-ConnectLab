@@ -12,6 +12,8 @@ struct Snapshot {
   State state = State::IDLE;
   uint32_t session = 0, seq = 0, startedAt = 0;
   uint8_t progress = 0;
+  uint32_t controlRevision = 0;
+  char lastCommandId[37] = {};
   bool fault = false;
   Result firstFault = Result::ignored;
   uint32_t faultSeq = 0;
@@ -30,9 +32,10 @@ struct Event {
 };
 class Fsm {
   Snapshot s_;
-  uint32_t sessions_ = 0;
+  uint32_t sessions_ = 0, revision_ = 0;
 public:
   const Snapshot& snapshot() const { return s_; }
+  void markControl(const char* id=nullptr) { s_.controlRevision=++revision_; for(uint8_t i=0;i<37;++i)s_.lastCommandId[i]=0; if(id)for(uint8_t i=0;i<36&&id[i];++i)s_.lastCommandId[i]=id[i]; }
   Event reduce(uint16_t pressed, bool baselineReleased, uint32_t now);
 };
 const char* name(State); const char* name(Key); const char* name(Result);
